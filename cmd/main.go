@@ -16,7 +16,7 @@ type ressources struct {
 	query         *database.Queries
 }
 
-func newRessource() *ressources {
+func InitializeRessources() *ressources {
 	configuration := config.LoadConfig()
 	ctx := context.Background()
 	pool, err := database.Connection(ctx, configuration)
@@ -31,14 +31,13 @@ func newRessource() *ressources {
 	}
 }
 
-func Initialize() {}
 func main() {
-	res := newRessource()
+	ressources := InitializeRessources()
 	err := rlimit.RemoveMemlock()
 	if err != nil {
 		log.Println("Erreur lors de la modification de la locked memory. err:", err)
 	}
 
 	ebpfStruct := ebpftool.NewEbpfStruct()
-	ebpfStruct.Run(res.ctx, res.configuration, res.query)
+	ebpfStruct.Run(ressources.ctx, ressources.configuration, ressources.query)
 }

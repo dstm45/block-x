@@ -53,12 +53,20 @@ func (es *EbpfStruct) LoadPolicy() error {
 	return err
 }
 
-func startLogging() {
+func startLogging(config *config.Config) {
+	logFile, err := os.OpenFile(config.LogFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o666)
+	if err != nil {
+		log.Println("Warning: could not open log file logs/app.log:", err)
+	} else {
+		defer logFile.Close()
+		mw := io.MultiWriter(os.Stderr, logFile)
+		log.SetOutput(mw)
+	}
 	// Ensure logs directory exists and configure logging to file and console
 	if err := os.MkdirAll("logs", 0o755); err != nil {
 		log.Println("Warning: could not create logs directory:", err)
 	}
-	logFile, err := os.OpenFile("logs/app.log", os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o666)
+	logFile, err = os.OpenFile(config.LogFilePath, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o666)
 	if err != nil {
 		log.Println("Warning: could not open log file logs/app.log:", err)
 	} else {
@@ -69,7 +77,7 @@ func startLogging() {
 }
 
 func (es *EbpfStruct) Run(ctx context.Context, configuration *config.Config, query *database.Queries) {
-	startLogging()
+	startLogging(configuration)
 	defer es.FreeLinks()
 	utils.Run(ctx, *configuration, es.Loader, query)
 }

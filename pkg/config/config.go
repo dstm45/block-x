@@ -15,12 +15,14 @@ import (
 )
 
 type Config struct {
-	LogFilePath    string
-	PolicyLocation string
-	LogBatchNumber int
-	ServerPort     string
-	DatabaseURI    string
-	Secret         string
+	LogFilePath       string
+	PolicyLocation    string
+	LogBatchNumber    int
+	ServerPort        string
+	DatabaseURI       string
+	Secret            string
+	TrainingMode      bool
+	ScoringServiceURL string
 }
 
 func LoadConfig() *Config {
